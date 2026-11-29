@@ -29,11 +29,18 @@ class WatanabeApp {
     // State for Photo Selection modal
     this.pendingPhotoSelection = null; // { type: 'side' | 'appendix', paragraphIndex?: number }
 
-    // State for Paginated Memoir Reader
+    // State for Paginated Memoir / Multi-Chapter Reader
     this.currentMemoirChapterIndex = parseInt(localStorage.getItem('bw_memoir_active_chapter') || '0', 10);
+    this.chapterIndexByStory = {
+      'memoir-bringing-people-together': this.currentMemoirChapterIndex
+    };
     this.memoirFontSize = 'normal'; // 'normal' | 'large' | 'xlarge'
     this.memoirViewMode = 'chapter'; // 'chapter' | 'continuous'
     this.memoirTocOpen = false;
+
+    // State for Stories directory search & pagination
+    this.storiesSearchQuery = '';
+    this.storiesVisibleLimit = 18;
 
     this.initDOM();
     this.bindEvents();
@@ -109,18 +116,31 @@ class WatanabeApp {
         this.closeMemoirToc();
       }
 
-      // Arrow navigation for memoir reader
-      if (this.currentView === 'story-reader' && this.currentStoryId === 'memoir-bringing-people-together') {
-        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
-        if (e.key === 'ArrowLeft') {
-          e.preventDefault();
-          this.stepMemoirChapter(-1);
-        } else if (e.key === 'ArrowRight') {
-          e.preventDefault();
-          this.stepMemoirChapter(1);
+      // Arrow navigation for multi-chapter reader (Memoir & Agape Story)
+      if (this.currentView === 'story-reader' && this.currentStoryId) {
+        const activeStory = this.storage.getStoryById(this.currentStoryId);
+        if (activeStory && activeStory.chapters && activeStory.chapters.length > 0) {
+          if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+          if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            this.stepMemoirChapter(-1);
+          } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            this.stepMemoirChapter(1);
+          }
         }
       }
     });
+
+    // Stories search bar
+    const storiesSearchInput = document.getElementById('storiesSearchInput');
+    if (storiesSearchInput) {
+      storiesSearchInput.addEventListener('input', (e) => {
+        this.storiesSearchQuery = e.target.value;
+        this.storiesVisibleLimit = 18;
+        this.renderStoriesList();
+      });
+    }
 
     // Photo Upload Modal triggers
     document.querySelectorAll('[data-action="open-upload-modal"]').forEach(btn => {
@@ -197,10 +217,50 @@ class WatanabeApp {
     const stories = this.storage.getStories();
     const photos = this.storage.getPhotos();
 
-    // Featured Stories container
+    // Headline Memoir Spotlight
+    const headlineContainer = document.getElementById('homeMemoirHeadline');
+    const memoir = stories.find(s => s.id === 'memoir-bringing-people-together');
+    if (headlineContainer && memoir) {
+      headlineContainer.innerHTML = `
+        <article class="memoir-headline-card" data-story-id="${memoir.id}">
+          <div class="memoir-headline-media">
+            <img src="${memoir.featuredImage || 'images/picBill2008.jpg'}" alt="${escapeHTML(memoir.title)}">
+            <span class="memoir-headline-ribbon">Headline Memoir • ${memoir.chapters?.length || 29} Chapters</span>
+          </div>
+          <div class="memoir-headline-body">
+            <div class="memoir-headline-meta">
+              <span>${memoir.category || 'Memoir & Archives'}</span>
+              <span>•</span>
+              <span>${memoir.readTime || '29 Chapters'}</span>
+            </div>
+            <h2 class="memoir-headline-title">${memoir.title}</h2>
+            ${memoir.subtitle ? `<p class="memoir-headline-subtitle">${memoir.subtitle}</p>` : ''}
+            <p class="memoir-headline-summary">${memoir.summary || ''}</p>
+            <div class="memoir-headline-actions">
+              <button class="btn-primary" onclick="window.appInstance.navigateTo('story-reader', { storyId: '${memoir.id}' })">
+                Read Full Memoir (${memoir.chapters?.length || 29} Chapters) →
+              </button>
+              <button class="btn-secondary" onclick="window.appInstance.navigateTo('stories')">
+                Browse All ${stories.length} Chronicles & Columns
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    // Featured Chronicles (Agape Story + Community/Rafu highlights, excluding Headline Memoir)
     const featuredContainer = document.getElementById('homeFeaturedStories');
     if (featuredContainer) {
-      featuredContainer.innerHTML = stories.slice(0, 3).map(story => this.createStoryCardHTML(story)).join('');
+      const nonMemoir = stories.filter(s => s.id !== 'memoir-bringing-people-together');
+      const agape = nonMemoir.find(s => s.id === 'agape-fellowship-story');
+      const ltsc = nonMemoir.find(s => s.id === 'founding-of-ltsc-memoir');
+      const rafuSample = nonMemoir.find(s => s.collection === 'Rafu Shimpo Archive');
+      const featured = [agape, ltsc, rafuSample].filter(Boolean);
+      const fallback = nonMemoir.filter(s => !featured.includes(s)).slice(0, Math.max(0, 3 - featured.length));
+      const cardsToShow = [...featured, ...fallback].slice(0, 3);
+
+      featuredContainer.innerHTML = cardsToShow.map(story => this.createStoryCardHTML(story)).join('');
       this.attachStoryCardClickHandlers(featuredContainer);
     }
 
@@ -229,56 +289,130 @@ class WatanabeApp {
     const stories = this.storage.getStories();
     const container = document.getElementById('storiesListGrid');
     const filterPillsContainer = document.getElementById('storiesFilterPills');
+    const paginationBar = document.getElementById('storiesPaginationBar');
+    const subtitleStats = document.getElementById('storiesSubtitleStats');
 
     if (!container) return;
 
-    // Filter categories
-    const categories = ['All', 'Memoir & Archives', 'Little Tokyo Chronicles', 'Community Building', 'Reflections & Heritage'];
+    // Count stories per category and keep canonical order
+    const counts = { All: stories.length };
+    stories.forEach(s => {
+      const cat = s.category || 'Uncategorized';
+      counts[cat] = (counts[cat] || 0) + 1;
+    });
+
+    const preferredOrder = [
+      'All',
+      'Memoir & Archives',
+      'Agape Story',
+      'Historical',
+      'Little Tokyo & Community',
+      'Socio-Political',
+      'Observations',
+      'Inspirational & Spiritual',
+      'Humorous',
+      'Nature',
+      'Little Tokyo Chronicles',
+      'Community Building',
+      'Reflections & Heritage'
+    ];
+    const remainingCats = Object.keys(counts).filter(c => !preferredOrder.includes(c)).sort();
+    const categories = [...preferredOrder.filter(c => c === 'All' || counts[c] > 0), ...remainingCats];
+
+    if (!categories.includes(this.activeFilter)) {
+      this.activeFilter = 'All';
+    }
 
     if (filterPillsContainer) {
       filterPillsContainer.innerHTML = categories.map(cat => `
-        <button class="filter-pill ${this.activeFilter === cat ? 'active' : ''}" data-category="${cat}">
-          ${cat}
+        <button class="filter-pill ${this.activeFilter === cat ? 'active' : ''}" data-category="${escapeHTML(cat)}">
+          ${escapeHTML(cat)} <span class="pill-count">${counts[cat] || 0}</span>
         </button>
       `).join('');
 
       filterPillsContainer.querySelectorAll('.filter-pill').forEach(btn => {
         btn.addEventListener('click', () => {
           this.activeFilter = btn.getAttribute('data-category');
+          this.storiesVisibleLimit = 18;
           this.renderStoriesList();
         });
       });
     }
 
-    const filteredStories = this.activeFilter === 'All'
-      ? stories
-      : stories.filter(s => s.category === this.activeFilter);
+    const q = (this.storiesSearchQuery || '').trim().toLowerCase();
+    const filteredStories = stories.filter(s => {
+      const matchesCat = this.activeFilter === 'All' || s.category === this.activeFilter;
+      if (!matchesCat) return false;
+      if (!q) return true;
+      return (s.title || '').toLowerCase().includes(q)
+        || (s.summary || '').toLowerCase().includes(q)
+        || (s.category || '').toLowerCase().includes(q)
+        || (s.subtitle || '').toLowerCase().includes(q);
+    });
+
+    if (subtitleStats) {
+      subtitleStats.textContent = `Showing ${Math.min(filteredStories.length, this.storiesVisibleLimit)} of ${filteredStories.length} ${filteredStories.length === 1 ? 'entry' : 'entries'} (${stories.length} total in archive).`;
+    }
 
     if (filteredStories.length === 0) {
       container.innerHTML = `
         <div style="grid-column: 1 / -1; text-align: center; padding: 4rem 1rem;">
-          <p style="font-size: 1.1rem; color: var(--ink-muted);">No stories found in this category.</p>
-          <button class="btn-primary" style="margin-top: 1rem;" onclick="window.appInstance.navigateTo('studio')">+ Write the First Story</button>
+          <p style="font-size: 1.1rem; color: var(--ink-muted);">No stories or columns match your current filter.</p>
+          <button class="btn-secondary" style="margin-top: 1rem;" onclick="window.appInstance.activeFilter='All'; window.appInstance.storiesSearchQuery=''; const inp=document.getElementById('storiesSearchInput'); if(inp) inp.value=''; window.appInstance.renderStoriesList();">Reset Filters</button>
         </div>
       `;
+      if (paginationBar) paginationBar.innerHTML = '';
       return;
     }
 
-    container.innerHTML = filteredStories.map(story => this.createStoryCardHTML(story)).join('');
+    const visibleStories = filteredStories.slice(0, this.storiesVisibleLimit);
+    container.innerHTML = visibleStories.map(story => this.createStoryCardHTML(story)).join('');
     this.attachStoryCardClickHandlers(container);
+
+    if (paginationBar) {
+      if (filteredStories.length > visibleStories.length) {
+        const remaining = filteredStories.length - visibleStories.length;
+        paginationBar.innerHTML = `
+          <button class="btn-secondary" id="loadMoreStoriesBtn">
+            Load More Articles (${remaining} remaining)
+          </button>
+        `;
+        document.getElementById('loadMoreStoriesBtn')?.addEventListener('click', () => {
+          this.storiesVisibleLimit += 18;
+          this.renderStoriesList();
+        });
+      } else {
+        paginationBar.innerHTML = '';
+      }
+    }
   }
 
   createStoryCardHTML(story) {
     const totalPhotos = (story.sidePhotos?.length || 0) + (story.appendixPhotos?.length || 0);
-    const coverImage = story.featuredImage || 'images/little_tokyo_historic.jpg';
-    const isBookMemoir = story.chapters && story.chapters.length > 0;
+    const coverImage = story.featuredImage || '';
+    const isMultiChapter = story.chapters && story.chapters.length > 0;
+    const isMainMemoir = story.id === 'memoir-bringing-people-together';
+    const badgeLabel = isMainMemoir ? 'Headline Memoir' : (story.category || 'Chronicle');
+    const actionLabel = isMultiChapter
+      ? (isMainMemoir ? `Read Full Memoir (${story.chapters.length} Chapters)` : `Read Chronicle (${story.chapters.length} Chapters)`)
+      : (story.collection === 'Rafu Shimpo Archive' ? 'Read Column' : 'Read Story');
+
+    const coverMediaHTML = coverImage
+      ? `<img src="${coverImage}" alt="${escapeHTML(story.title)}" loading="lazy">`
+      : `
+        <div class="story-card-text-cover" aria-hidden="true">
+          <span class="text-cover-kicker">${escapeHTML(story.collection || 'Archival Essay')}</span>
+          <span class="text-cover-title">${escapeHTML(story.title)}</span>
+          <span class="text-cover-rule"></span>
+        </div>
+      `;
 
     return `
-      <article class="story-card ${isBookMemoir ? 'story-card-memoir' : ''}" data-story-id="${story.id}">
-        <div class="story-card-cover">
-          <img src="${coverImage}" alt="${story.title}" loading="lazy">
-          <span class="card-category-badge">${isBookMemoir ? 'Full Book Memoir' : (story.category || 'Chronicle')}</span>
-          ${isBookMemoir ? `
+      <article class="story-card ${isMainMemoir ? 'story-card-memoir' : ''}" data-story-id="${story.id}">
+        <div class="story-card-cover ${coverImage ? '' : 'is-text-cover'}">
+          ${coverMediaHTML}
+          <span class="card-category-badge">${escapeHTML(badgeLabel)}</span>
+          ${isMultiChapter ? `
             <span class="card-photo-count-badge" style="background: rgba(194, 79, 51, 0.95); font-weight: 700;">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
               ${story.chapters.length} Chapters
@@ -300,7 +434,7 @@ class WatanabeApp {
           ${story.subtitle ? `<p style="font-family: var(--font-serif); font-style: italic; font-size: 0.92rem; color: var(--ink-secondary); margin-bottom: 0.5rem; line-height: 1.4;">${story.subtitle}</p>` : ''}
           <p class="story-card-summary">${story.summary || ''}</p>
           <div class="story-card-footer">
-            <span>${isBookMemoir ? 'Read Full Memoir (29 Chapters)' : 'Read Story'}</span>
+            <span>${actionLabel}</span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
           </div>
         </div>
@@ -491,9 +625,12 @@ class WatanabeApp {
     const totalChapters = (story.chapters || []).length;
     if (totalChapters === 0) return;
 
-    // Ensure valid current chapter index
-    if (this.currentMemoirChapterIndex < 0) this.currentMemoirChapterIndex = 0;
-    if (this.currentMemoirChapterIndex >= totalChapters) this.currentMemoirChapterIndex = totalChapters - 1;
+    this.currentStoryId = story.id;
+    let activeChapterIdx = this.chapterIndexByStory[story.id] ?? 0;
+    if (activeChapterIdx < 0) activeChapterIdx = 0;
+    if (activeChapterIdx >= totalChapters) activeChapterIdx = totalChapters - 1;
+    this.chapterIndexByStory[story.id] = activeChapterIdx;
+    this.currentMemoirChapterIndex = activeChapterIdx;
 
     const curChapter = story.chapters[this.currentMemoirChapterIndex];
     const prevChapter = this.currentMemoirChapterIndex > 0 ? story.chapters[this.currentMemoirChapterIndex - 1] : null;
@@ -600,7 +737,7 @@ class WatanabeApp {
       mainContentHTML = `
         <article class="memoir-single-chapter">
           <header class="memoir-chapter-header">
-            <span class="memoir-book-tagline">Bringing People Together to Make a Better World</span>
+            <span class="memoir-book-tagline">${escapeHTML(story.title)}</span>
             <div class="memoir-chapter-badge-row">
               <span class="memoir-chapter-pill">Chapter ${curChapter.chapterNumber} of ${totalChapters}</span>
               <span class="memoir-meta-pill">•</span>
@@ -770,7 +907,7 @@ class WatanabeApp {
             <div class="memoir-toc-header">
               <div>
                 <h3>Table of Contents</h3>
-                <p>Bringing People Together to Make a Better World • 29 Chapters</p>
+                <p>${escapeHTML(story.title)} • ${totalChapters} Chapters</p>
               </div>
               <button class="btn-close-drawer" onclick="window.appInstance.closeMemoirToc()" aria-label="Close Table of Contents">✕</button>
             </div>
@@ -801,14 +938,18 @@ class WatanabeApp {
   }
 
   goToMemoirChapter(index) {
-    const story = this.storage.getStoryById('memoir-bringing-people-together');
+    const storyId = this.currentStoryId || 'memoir-bringing-people-together';
+    const story = this.storage.getStoryById(storyId);
     if (!story || !story.chapters) return;
     if (index < 0 || index >= story.chapters.length) return;
 
     this.currentMemoirChapterIndex = index;
-    try {
-      localStorage.setItem('bw_memoir_active_chapter', index.toString());
-    } catch (e) { }
+    this.chapterIndexByStory[storyId] = index;
+    if (storyId === 'memoir-bringing-people-together') {
+      try {
+        localStorage.setItem('bw_memoir_active_chapter', index.toString());
+      } catch (e) { }
+    }
 
     this.memoirTocOpen = false;
     this.renderPaginatedMemoirReader(story);
@@ -841,7 +982,7 @@ class WatanabeApp {
   }
 
   filterMemoirToc(query) {
-    const story = this.storage.getStoryById('memoir-bringing-people-together');
+    const story = this.storage.getStoryById(this.currentStoryId || 'memoir-bringing-people-together');
     const listContainer = document.getElementById('memoirTocList');
     if (!story || !story.chapters || !listContainer) return;
 
@@ -870,7 +1011,7 @@ class WatanabeApp {
 
   setMemoirFontSize(size) {
     this.memoirFontSize = size;
-    const story = this.storage.getStoryById('memoir-bringing-people-together');
+    const story = this.storage.getStoryById(this.currentStoryId || 'memoir-bringing-people-together');
     if (story && story.chapters) {
       this.renderPaginatedMemoirReader(story);
     }
@@ -878,7 +1019,7 @@ class WatanabeApp {
 
   toggleMemoirViewMode() {
     this.memoirViewMode = this.memoirViewMode === 'chapter' ? 'continuous' : 'chapter';
-    const story = this.storage.getStoryById('memoir-bringing-people-together');
+    const story = this.storage.getStoryById(this.currentStoryId || 'memoir-bringing-people-together');
     if (story && story.chapters) {
       this.renderPaginatedMemoirReader(story);
       window.scrollTo({ top: 0, behavior: 'smooth' });
