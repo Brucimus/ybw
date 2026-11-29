@@ -137,11 +137,16 @@
         </div>
       </div>
 
+      <!-- Headline Memoir Spotlight -->
+      <div id="homeMemoirHeadline">
+        <!-- Injected via JavaScript -->
+      </div>
+
       <!-- Featured Chronicles -->
       <div class="section-header-row">
         <div class="section-title-wrap">
-          <h2>Featured Chronicles</h2>
-          <p>Selected memoirs featuring side-by-side photographic callouts and archival records.</p>
+          <h2>Featured Chronicles & Columns</h2>
+          <p>The Agape Fellowship chronicle, Rafu Shimpo columns, and Little Tokyo community archives.</p>
         </div>
         <button class="btn-secondary" onclick="window.appInstance.navigateTo('stories')">
           View All Stories →
@@ -170,10 +175,21 @@
 
     <!-- 2. STORIES (BLOG) VIEW -->
     <section id="view-stories" class="view-section">
-      <div class="section-header-row">
-        <div class="section-title-wrap">
-          <h2>Stories & Chronicles</h2>
-          <p>Memoirs, reflections, and oral histories from Little Tokyo and beyond.</p>
+      <div class="section-header-row stories-header-stack">
+        <div class="section-title-row-top">
+          <div class="section-title-wrap">
+            <h2>Stories, Columns & Chronicles</h2>
+            <p id="storiesSubtitleStats">Memoir, Agape Fellowship chronicle, and Rafu Shimpo columns.</p>
+          </div>
+          <div class="vault-search-box stories-search-box">
+            <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2.5">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="storiesSearchInput" class="vault-search-input"
+              placeholder="Search titles, topics, or keywords...">
+          </div>
         </div>
         <div class="filter-pills" id="storiesFilterPills">
           <!-- Dynamic Filter Pills -->
@@ -182,6 +198,10 @@
 
       <div class="stories-grid" id="storiesListGrid">
         <!-- Injected via JavaScript -->
+      </div>
+
+      <div class="stories-pagination-bar" id="storiesPaginationBar">
+        <!-- Dynamic Load More -->
       </div>
     </section>
 
@@ -450,6 +470,8 @@
 
   <!-- Application Scripts -->
   <script src="js/memoir-data.js"></script>
+  <script src="js/agape-data.js"></script>
+  <script src="js/rafu-archive-data.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/app.js"></script>
   <script>

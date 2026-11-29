@@ -4,60 +4,60 @@
  */
 
 const STORAGE_KEYS = {
-  STORIES: 'bill_watanabe_stories_v2',
-  PHOTOS: 'bill_watanabe_photos_v1',
+  STORIES: 'bill_watanabe_user_stories_v2',
+  PHOTOS: 'bill_watanabe_photos_v2',
 };
 
-// Initial default photography vault
+// Initial default photography vault (authentic archival photographs)
 const DEFAULT_PHOTOS = [
   {
     id: 'photo_bill_watanabe',
-    title: 'Bill Watanabe in His Archive Study',
-    year: '2024',
+    title: 'Bill Watanabe Portrait',
+    year: '2008',
     location: 'Los Angeles, CA',
-    caption: 'Reflecting on over 40 years of community organizing, social services, and oral history preservation in Little Tokyo.',
+    caption: 'Bill Watanabe reflecting on decades of community organizing, social services, and oral history preservation in Little Tokyo.',
     url: 'images/picBill2008.jpg',
     tags: ['Portrait', 'Archives', 'Leadership'],
     dateAdded: '2026-10-16'
   },
   {
     id: 'photo_little_tokyo_historic',
-    title: 'Historic First & San Pedro Streets',
-    year: 'c. 1978',
+    title: 'San Pedro Firm Building',
+    year: 'Archival',
     location: 'Little Tokyo Historic District, Los Angeles',
-    caption: 'The vibrant heart of Little Tokyo during an era of redevelopment fights and community resurgence. Notice the classic storefront signs and lanterns.',
-    url: 'images/little_tokyo_historic.jpg',
-    tags: ['Little Tokyo', 'History', 'Streetscapes'],
+    caption: 'The San Pedro Firm Building on Judge John Aiso Street—LTSC’s first affordable housing preservation project.',
+    url: 'images/Photo5.jpeg',
+    tags: ['Little Tokyo', 'LTSC', 'Housing'],
     dateAdded: '2026-10-16'
   },
   {
     id: 'photo_community_center',
-    title: 'LTSC Founding Committee Working Session',
-    year: '1980',
-    location: 'Little Tokyo Service Center original office',
-    caption: 'Founding members, Issei elders, and youth organizers reviewing bilingual community outreach plans and social service survey blueprints.',
-    url: 'images/community_center.jpg',
-    tags: ['LTSC', 'Community Organizing', 'Historic Milestone'],
+    title: 'Casa Heiwa on Third Street',
+    year: 'Archival',
+    location: 'Little Tokyo, Los Angeles',
+    caption: 'Casa Heiwa providing 100 units of affordable housing alongside on-site social services and a childcare center.',
+    url: 'images/Photo6.jpeg',
+    tags: ['LTSC', 'Casa Heiwa', 'Affordable Housing'],
     dateAdded: '2026-10-16'
   },
   {
     id: 'photo_community_garden',
-    title: 'Elders Tending the Community Garden',
-    year: '1984',
-    location: 'Sawtelle & West LA Japanese Community Garden',
-    caption: 'Senior gardeners and community volunteers carefully pruning bonsai and harvesting fresh daikon and persimmons in the morning sun.',
-    url: 'images/community_garden.jpg',
-    tags: ['Community Garden', 'Elders', 'Heritage'],
+    title: 'Union Center for the Arts',
+    year: 'Archival',
+    location: 'Judge John Aiso Street, Little Tokyo',
+    caption: 'The historic Union Church transformed into the Union Center for the Arts, home to East West Players, Visual Communications, and LA Artcore.',
+    url: 'images/Photo7.jpeg',
+    tags: ['Arts', 'Preservation', 'Little Tokyo'],
     dateAdded: '2026-10-16'
   },
   {
     id: 'photo_festival_gathering',
-    title: 'Nisei Week Street Festival & Taiko Celebration',
-    year: '1986',
+    title: 'Little Tokyo Gymnasium March',
+    year: '2000',
     location: 'First Street, Little Tokyo',
-    caption: 'Hundreds gathered under rows of paper lanterns to watch taiko drumming and ondo dancing, uniting generations of the Nikkei diaspora.',
-    url: 'images/festival_gathering.jpg',
-    tags: ['Nisei Week', 'Culture', 'Celebration', 'Festivals'],
+    caption: '500 community advocates marching through Little Tokyo to champion the building of a neighborhood gymnasium (Terasaki Budokan).',
+    url: 'images/Photo11.jpg',
+    tags: ['Community Organizing', 'Budokan', 'Rally'],
     dateAdded: '2026-10-16'
   }
 ];
@@ -72,7 +72,7 @@ const DEFAULT_STORIES = [
     category: 'Community Building',
     author: 'Bill Watanabe',
     readTime: '6 min read',
-    featuredImage: 'images/community_center.jpg',
+    featuredImage: 'images/Photo6.jpeg',
     summary: 'When we first opened our doors in 1980, we didn’t have a budget, state-of-the-art computers, or executive boardrooms. What we had was a shared determination that our elders and newcomers deserved dignity and care in their own language.',
     paragraphs: [
       'In the late 1970s, downtown Los Angeles was undergoing a whirlwind of corporate redevelopment. Tall glass towers were rising along Figueroa and Grand, while just blocks away, elderly Issei (first-generation Japanese immigrants) living in single-room occupancy hotels along First and San Pedro streets were struggling in silence. Many spoke little English, struggled to navigate Medicare, and faced sudden displacement as older hotels were being rezoned or demolished.',
@@ -112,7 +112,7 @@ const DEFAULT_STORIES = [
     category: 'Little Tokyo Chronicles',
     author: 'Bill Watanabe',
     readTime: '5 min read',
-    featuredImage: 'images/little_tokyo_historic.jpg',
+    featuredImage: 'images/Photo5.jpeg',
     summary: 'Little Tokyo is more than just a geographic coordinate in Los Angeles; it is a spiritual home for generations of Japanese Americans who weathered discrimination, internment, and rapid urban change.',
     paragraphs: [
       'There is a particular golden hour light that strikes the brick facades along First Street in the late afternoon. As the sun dips behind the downtown skyscrapers, the red and white paper lanterns begin to glow, and the aroma of simmering dashi, fresh ramen broth, and sweet imagawayaki wafts out of shop doors that have stood for more than fifty years.',
@@ -150,7 +150,7 @@ const DEFAULT_STORIES = [
     category: 'Reflections & Heritage',
     author: 'Bill Watanabe',
     readTime: '4 min read',
-    featuredImage: 'images/community_garden.jpg',
+    featuredImage: 'images/Photo7.jpeg',
     summary: 'Gardening was never merely an agricultural hobby for our elders; it was an act of quiet resilience, cultivating beauty from tough soil and passing generational wisdom without words.',
     paragraphs: [
       'In the early 1980s, when we sought out spaces where our senior community members could gather during the weekdays, an unused strip of land was offered to us. The soil was compacted and dry, strewn with gravel and urban weeds. Most people would have seen a desolate vacant lot; the elders saw an abundant harvest waiting to happen.',
@@ -184,28 +184,19 @@ class StoryArchiveStorage {
     if (!localStorage.getItem(STORAGE_KEYS.PHOTOS)) {
       this.savePhotos(DEFAULT_PHOTOS);
     }
-    
-    const initialStories = typeof MEMOIR_STORY !== 'undefined'
-      ? [MEMOIR_STORY, ...DEFAULT_STORIES.filter(s => s.id !== MEMOIR_STORY.id)]
-      : DEFAULT_STORIES;
-
     if (!localStorage.getItem(STORAGE_KEYS.STORIES)) {
-      this.saveStories(initialStories);
-    } else {
-      // Ensure MEMOIR_STORY is merged if missing or updated with full chapters
-      if (typeof MEMOIR_STORY !== 'undefined') {
-        const stories = this.getStories();
-        const memoirIndex = stories.findIndex(s => s.id === MEMOIR_STORY.id);
-        if (memoirIndex === -1) {
-          stories.unshift(MEMOIR_STORY);
-          this.saveStories(stories);
-        } else {
-          // Keep code-defined MEMOIR_STORY always synced so data updates immediately appear
-          stories[memoirIndex] = MEMOIR_STORY;
-          this.saveStories(stories);
-        }
-      }
+      this.saveStories(DEFAULT_STORIES);
     }
+  }
+
+  getStaticArchiveStories() {
+    const staticList = [];
+    if (typeof MEMOIR_STORY !== 'undefined') staticList.push(MEMOIR_STORY);
+    if (typeof AGAPE_STORY !== 'undefined') staticList.push(AGAPE_STORY);
+    if (typeof RAFU_ARCHIVE_STORIES !== 'undefined' && Array.isArray(RAFU_ARCHIVE_STORIES)) {
+      staticList.push(...RAFU_ARCHIVE_STORIES);
+    }
+    return staticList;
   }
 
   // Photo Vault methods
@@ -259,23 +250,34 @@ class StoryArchiveStorage {
 
   // Stories methods
   getStories() {
+    const staticStories = this.getStaticArchiveStories();
+    const staticIds = new Set(staticStories.map(s => s.id));
+    let userStories = DEFAULT_STORIES;
     try {
       const data = localStorage.getItem(STORAGE_KEYS.STORIES);
-      return data ? JSON.parse(data) : DEFAULT_STORIES;
+      if (data) userStories = JSON.parse(data);
     } catch (e) {
       console.error('Error reading stories from localStorage', e);
-      return DEFAULT_STORIES;
     }
+    // Keep Memoir first, then user/default stories, then Agape & Rafu archives
+    const customStories = userStories.filter(s => !staticIds.has(s.id));
+    const memoir = staticStories.filter(s => typeof MEMOIR_STORY !== 'undefined' && s.id === MEMOIR_STORY.id);
+    const otherArchives = staticStories.filter(s => typeof MEMOIR_STORY === 'undefined' || s.id !== MEMOIR_STORY.id);
+    return [...memoir, ...customStories, ...otherArchives];
   }
 
   getStoryById(id) {
+    const staticHit = this.getStaticArchiveStories().find(s => s.id === id);
+    if (staticHit) return staticHit;
     const stories = this.getStories();
     return stories.find(s => s.id === id) || null;
   }
 
   saveStories(stories) {
     try {
-      localStorage.setItem(STORAGE_KEYS.STORIES, JSON.stringify(stories));
+      const staticIds = new Set(this.getStaticArchiveStories().map(s => s.id));
+      const persistable = stories.filter(s => !staticIds.has(s.id));
+      localStorage.setItem(STORAGE_KEYS.STORIES, JSON.stringify(persistable));
     } catch (e) {
       console.error('Error saving stories to localStorage', e);
       throw e;
@@ -297,7 +299,7 @@ class StoryArchiveStorage {
       category: storyData.category || 'Reflections & Heritage',
       author: storyData.author || 'Bill Watanabe',
       readTime: `${readMinutes} min read`,
-      featuredImage: storyData.featuredImage || (storyData.sidePhotos && storyData.sidePhotos[0]?.url) || 'images/little_tokyo_historic.jpg',
+      featuredImage: storyData.featuredImage || (storyData.sidePhotos && storyData.sidePhotos[0]?.url) || '',
       summary: storyData.summary || (storyData.paragraphs && storyData.paragraphs[0] ? storyData.paragraphs[0].slice(0, 160) + '...' : ''),
       paragraphs: Array.isArray(storyData.paragraphs) ? storyData.paragraphs : [],
       sidePhotos: Array.isArray(storyData.sidePhotos) ? storyData.sidePhotos : [],
