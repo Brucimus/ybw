@@ -4,7 +4,7 @@
  */
 
 const STORAGE_KEYS = {
-  STORIES: 'bill_watanabe_user_stories_v2',
+  STORIES: 'bill_watanabe_user_stories_v3',
   PHOTOS: 'bill_watanabe_photos_v2',
 };
 
@@ -62,119 +62,6 @@ const DEFAULT_PHOTOS = [
   }
 ];
 
-// Initial stories illustrating both side-by-side callouts and appendix gallery layouts
-const DEFAULT_STORIES = [
-  {
-    id: 'founding-of-ltsc-memoir',
-    title: 'The Birth of the Little Tokyo Service Center',
-    subtitle: 'How a folding card table and two volunteers grew into a lifeline for thousands of immigrant families.',
-    date: 'October 12, 2024',
-    category: 'Community Building',
-    author: 'Bill Watanabe',
-    readTime: '6 min read',
-    featuredImage: 'images/Photo6.jpeg',
-    summary: 'When we first opened our doors in 1980, we didn’t have a budget, state-of-the-art computers, or executive boardrooms. What we had was a shared determination that our elders and newcomers deserved dignity and care in their own language.',
-    paragraphs: [
-      'In the late 1970s, downtown Los Angeles was undergoing a whirlwind of corporate redevelopment. Tall glass towers were rising along Figueroa and Grand, while just blocks away, elderly Issei (first-generation Japanese immigrants) living in single-room occupancy hotels along First and San Pedro streets were struggling in silence. Many spoke little English, struggled to navigate Medicare, and faced sudden displacement as older hotels were being rezoned or demolished.',
-      'A small group of social workers, young activists fresh out of college, and bilingual church volunteers gathered one evening in the basement of a local church. We asked ourselves a simple question: If our community does not build safety nets for our own pioneers, who will? That evening, the vision for the Little Tokyo Service Center (LTSC) was born.',
-      'We managed to secure a tiny, narrow office that smelled like old paper and roasted green tea. Our entire administrative infrastructure consisted of two second-hand desks donated by a neighborhood law office, a rotary phone, and a folding card table where we translated letters from the Social Security administration. In those first weeks, we assisted seniors with medical forms, found emergency housing, and set up translation hotlines.',
-      'What made our work distinctive was our philosophy of holistic care. We realized early on that an elder coming in for rent assistance was often also dealing with social isolation, chronic illness, and the psychological trauma of post-war resettlement. You could not treat one symptom without honoring the whole human being and their cultural heritage.',
-      'Over the following decades, LTSC grew from that humble card table into an organization providing affordable housing, mental health counseling, child development centers, and small business preservation across Southern California. Yet whenever I walk down First Street today and see young families mingling with seniors, I am reminded that every great community institution begins with ordinary people who simply refuse to look the other way.'
-    ],
-    // Side Photos: Anchored to a designated paragraph index (0-based)
-    sidePhotos: [
-      {
-        paragraphIndex: 1, // Displays alongside paragraph 2 ("A small group of social workers...")
-        photoId: 'photo_community_center',
-        caption: 'Founding organizers and community elders reviewing the initial service survey in 1980.',
-        position: 'right'
-      }
-    ],
-    // Appendix Photos: Rich photographic appendix at the end of the blog post
-    appendixPhotos: [
-      {
-        photoId: 'photo_little_tokyo_historic',
-        caption: 'First Street during the late 1970s redevelopment era, showing the neighborhood context when LTSC opened its initial storefront.',
-        notes: 'Photo courtesy of Little Tokyo Historical Society archives.'
-      },
-      {
-        photoId: 'photo_bill_watanabe',
-        caption: 'Bill Watanabe reflecting in his personal study surrounded by four decades of community logs and oral history tapes.',
-        notes: 'Photographed in Los Angeles, 2024.'
-      }
-    ]
-  },
-  {
-    id: 'walking-down-first-street',
-    title: 'Walking Down First Street: Memories of a Living Historic District',
-    subtitle: 'From neon chashu signs to rhythmic summer taiko beats, sensory reflections on four square blocks of resilience.',
-    date: 'August 24, 2024',
-    category: 'Little Tokyo Chronicles',
-    author: 'Bill Watanabe',
-    readTime: '5 min read',
-    featuredImage: 'images/Photo5.jpeg',
-    summary: 'Little Tokyo is more than just a geographic coordinate in Los Angeles; it is a spiritual home for generations of Japanese Americans who weathered discrimination, internment, and rapid urban change.',
-    paragraphs: [
-      'There is a particular golden hour light that strikes the brick facades along First Street in the late afternoon. As the sun dips behind the downtown skyscrapers, the red and white paper lanterns begin to glow, and the aroma of simmering dashi, fresh ramen broth, and sweet imagawayaki wafts out of shop doors that have stood for more than fifty years.',
-      'To an outsider, Little Tokyo might look like a compact historic enclave of restaurants and gift shops. But to those of us who have walked these sidewalks for half a century, every doorway holds a story. The hardware store where three generations of gardeners bought their shears; the manju shop where aunts debated community gossip while packing pink and white mochi for New Year celebrations.',
-      'During Nisei Week every August, the street undergoes an electric metamorphosis. The traffic is halted, and the asphalt becomes an open-air stage for ondo dancers in matching yukata yukatas and taiko drummers whose rhythmic thunder echoes off the second-story windows. Grandparents who walked into wartime assembly centers with numbers pinned to their coats now sit in folding lawn chairs, watching their great-grandchildren leap and beat the drums with unbridled joy.',
-      'Preserving this district has never been an effortless journey. We have fought freeway expansions, real estate speculation, and the relentless pressures of gentrification. Yet through community ownership, historic easements, and collective passion, Little Tokyo remains one of only three historic Japantowns surviving in the United States today.'
-    ],
-    sidePhotos: [
-      {
-        paragraphIndex: 0, // Alongside paragraph 1 ("There is a particular golden hour light...")
-        photoId: 'photo_little_tokyo_historic',
-        caption: 'Afternoon street life along First Street in the late 1970s, lined with family-owned storefronts and vintage cars.',
-        position: 'right'
-      },
-      {
-        paragraphIndex: 2, // Alongside paragraph 3 ("During Nisei Week...")
-        photoId: 'photo_festival_gathering',
-        caption: 'Nisei Week taiko drummers performing on First Street, surrounded by generations of community members.',
-        position: 'right'
-      }
-    ],
-    appendixPhotos: [
-      {
-        photoId: 'photo_community_garden',
-        caption: 'Community elders cultivating traditional vegetables in nearby neighborhood plots, supplying fresh greens to local community potlucks.',
-        notes: 'Part of the Nikkei Senior Cultural Exchange series.'
-      }
-    ]
-  },
-  {
-    id: 'cultivating-roots-community-gardens',
-    title: 'Cultivating Roots: The Elders and the Community Garden',
-    subtitle: 'What the patient tending of bonsai, daikon, and persimmons taught us about organizing people.',
-    date: 'June 18, 2024',
-    category: 'Reflections & Heritage',
-    author: 'Bill Watanabe',
-    readTime: '4 min read',
-    featuredImage: 'images/Photo7.jpeg',
-    summary: 'Gardening was never merely an agricultural hobby for our elders; it was an act of quiet resilience, cultivating beauty from tough soil and passing generational wisdom without words.',
-    paragraphs: [
-      'In the early 1980s, when we sought out spaces where our senior community members could gather during the weekdays, an unused strip of land was offered to us. The soil was compacted and dry, strewn with gravel and urban weeds. Most people would have seen a desolate vacant lot; the elders saw an abundant harvest waiting to happen.',
-      'Within three weeks, they had cleared the stone, turned the topsoil with hand shovels, built cedar trellises for bitter melon and wisteria, and laid down drip lines. Watching Mr. Tanaka and Mrs. Fujimoto work side by side was a masterclass in quiet collaboration. Neither raised their voice; each anticipated what the other needed next.',
-      'I often found myself visiting the garden after long, stressful city council budget hearings. Sitting on a wooden bench beneath the shade of miniature pines, listening to elders discuss the weather in Japanese while clipping tomato vines, everything gained perspective. Community organizing is very much like gardening: you cannot force a seed to sprout overnight, but if you prepare good soil, provide consistent nourishment, and protect young seedlings from harsh storms, life will flourish.'
-    ],
-    sidePhotos: [
-      {
-        paragraphIndex: 1, // Alongside paragraph 2 ("Within three weeks, they had cleared...")
-        photoId: 'photo_community_garden',
-        caption: 'Mr. Tanaka and community elders cultivating bonsai and seasonal vegetables at the neighborhood garden, 1984.',
-        position: 'right'
-      }
-    ],
-    appendixPhotos: [
-      {
-        photoId: 'photo_bill_watanabe',
-        caption: 'Bill Watanabe reviewing historical records of community garden initiatives across Southern California.',
-        notes: 'Los Angeles Archive Collection.'
-      }
-    ]
-  }
-];
-
 class StoryArchiveStorage {
   constructor() {
     this.initStorage();
@@ -184,8 +71,25 @@ class StoryArchiveStorage {
     if (!localStorage.getItem(STORAGE_KEYS.PHOTOS)) {
       this.savePhotos(DEFAULT_PHOTOS);
     }
-    if (!localStorage.getItem(STORAGE_KEYS.STORIES)) {
-      this.saveStories(DEFAULT_STORIES);
+    const legacyStoriesKey = 'bill_watanabe_user_stories_v2';
+    const legacyData = localStorage.getItem(legacyStoriesKey);
+    if (legacyData !== null) {
+      try {
+        const parsed = JSON.parse(legacyData);
+        const userCreated = Array.isArray(parsed)
+          ? parsed.filter(s => s && typeof s.id === 'string' && s.id.startsWith('story-'))
+          : [];
+        if (!localStorage.getItem(STORAGE_KEYS.STORIES)) {
+          this.saveStories(userCreated);
+        }
+      } catch (e) {
+        if (!localStorage.getItem(STORAGE_KEYS.STORIES)) {
+          this.saveStories([]);
+        }
+      }
+      localStorage.removeItem(legacyStoriesKey);
+    } else if (!localStorage.getItem(STORAGE_KEYS.STORIES)) {
+      this.saveStories([]);
     }
   }
 
@@ -252,14 +156,14 @@ class StoryArchiveStorage {
   getStories() {
     const staticStories = this.getStaticArchiveStories();
     const staticIds = new Set(staticStories.map(s => s.id));
-    let userStories = DEFAULT_STORIES;
+    let userStories = [];
     try {
       const data = localStorage.getItem(STORAGE_KEYS.STORIES);
       if (data) userStories = JSON.parse(data);
     } catch (e) {
       console.error('Error reading stories from localStorage', e);
     }
-    // Keep Memoir first, then user/default stories, then Agape & Rafu archives
+    // Keep Memoir first, then user stories, then Agape & Rafu archives
     const customStories = userStories.filter(s => !staticIds.has(s.id));
     const memoir = staticStories.filter(s => typeof MEMOIR_STORY !== 'undefined' && s.id === MEMOIR_STORY.id);
     const otherArchives = staticStories.filter(s => typeof MEMOIR_STORY === 'undefined' || s.id !== MEMOIR_STORY.id);
@@ -356,11 +260,8 @@ class StoryArchiveStorage {
   }
 
   resetToDefaults() {
-    const baseStories = typeof MEMOIR_STORY !== 'undefined'
-      ? [MEMOIR_STORY, ...DEFAULT_STORIES.filter(s => s.id !== MEMOIR_STORY.id)]
-      : DEFAULT_STORIES;
     this.savePhotos(DEFAULT_PHOTOS);
-    this.saveStories(baseStories);
+    this.saveStories([]);
   }
 }
 

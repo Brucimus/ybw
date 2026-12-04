@@ -14,6 +14,7 @@ class WatanabeApp {
     this.currentView = 'home';
     this.currentStoryId = null;
     this.activeFilter = 'All';
+    this.activeSubfilter = 'All';
 
     // State for Story Studio
     this.studioDraft = {
@@ -147,14 +148,6 @@ class WatanabeApp {
       btn.addEventListener('click', () => this.openUploadModal());
     });
 
-    // New Story button triggers
-    document.querySelectorAll('[data-action="new-story"]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        this.resetStudioDraft();
-        this.navigateTo('studio');
-      });
-    });
-
     // Handle Upload Drop Zone & File Selection
     this.setupUploadHandlers();
   }
@@ -254,9 +247,8 @@ class WatanabeApp {
     if (featuredContainer) {
       const nonMemoir = stories.filter(s => s.id !== 'memoir-bringing-people-together');
       const agape = nonMemoir.find(s => s.id === 'agape-fellowship-story');
-      const ltsc = nonMemoir.find(s => s.id === 'founding-of-ltsc-memoir');
       const rafuSample = nonMemoir.find(s => s.collection === 'Rafu Shimpo Archive');
-      const featured = [agape, ltsc, rafuSample].filter(Boolean);
+      const featured = [agape, rafuSample].filter(Boolean);
       const fallback = nonMemoir.filter(s => !featured.includes(s)).slice(0, Math.max(0, 3 - featured.length));
       const cardsToShow = [...featured, ...fallback].slice(0, 3);
 
@@ -282,6 +274,12 @@ class WatanabeApp {
     }
   }
 
+  isRafuStory(story) {
+    return Boolean(
+      story && (story.collection === 'Rafu Shimpo Archive' || story.collection === 'Rafu Shimpo Articles')
+    );
+  }
+
   /* ==========================================================================
      STORIES LIST VIEW
      ========================================================================== */
@@ -289,38 +287,38 @@ class WatanabeApp {
     const stories = this.storage.getStories();
     const container = document.getElementById('storiesListGrid');
     const filterPillsContainer = document.getElementById('storiesFilterPills');
+    const subfilterPillsContainer = document.getElementById('storiesSubfilterPills');
     const paginationBar = document.getElementById('storiesPaginationBar');
     const subtitleStats = document.getElementById('storiesSubtitleStats');
 
     if (!container) return;
 
-    // Count stories per category and keep canonical order
+    const RAFU_CATEGORY = 'Rafu Shimpo Articles';
+    const rafuStories = stories.filter(s => this.isRafuStory(s));
+
+    // Count top-level categories (grouping all Rafu Shimpo articles under RAFU_CATEGORY)
     const counts = { All: stories.length };
     stories.forEach(s => {
-      const cat = s.category || 'Uncategorized';
-      counts[cat] = (counts[cat] || 0) + 1;
+      const topCat = this.isRafuStory(s) ? RAFU_CATEGORY : (s.category || 'Uncategorized');
+      counts[topCat] = (counts[topCat] || 0) + 1;
     });
 
     const preferredOrder = [
       'All',
       'Memoir & Archives',
       'Agape Story',
-      'Historical',
-      'Little Tokyo & Community',
-      'Socio-Political',
-      'Observations',
-      'Inspirational & Spiritual',
-      'Humorous',
-      'Nature',
+      RAFU_CATEGORY,
       'Little Tokyo Chronicles',
       'Community Building',
-      'Reflections & Heritage'
+      'Reflections & Heritage',
+      'Memoirs & Milestones'
     ];
     const remainingCats = Object.keys(counts).filter(c => !preferredOrder.includes(c)).sort();
     const categories = [...preferredOrder.filter(c => c === 'All' || counts[c] > 0), ...remainingCats];
 
     if (!categories.includes(this.activeFilter)) {
       this.activeFilter = 'All';
+      this.activeSubfilter = 'All';
     }
 
     if (filterPillsContainer) {
@@ -333,20 +331,78 @@ class WatanabeApp {
       filterPillsContainer.querySelectorAll('.filter-pill').forEach(btn => {
         btn.addEventListener('click', () => {
           this.activeFilter = btn.getAttribute('data-category');
+          this.activeSubfilter = 'All';
           this.storiesVisibleLimit = 18;
           this.renderStoriesList();
         });
       });
     }
 
+    // Render Rafu Shimpo subcategories when "Rafu Shimpo Articles" is selected
+    if (subfilterPillsContainer) {
+      if (this.activeFilter === RAFU_CATEGORY && rafuStories.length > 0) {
+        const subCounts = { All: rafuStories.length };
+        rafuStories.forEach(s => {
+          const subCat = s.category || 'Uncategorized';
+          subCounts[subCat] = (subCounts[subCat] || 0) + 1;
+        });
+
+        const preferredSubOrder = [
+          'All',
+          'Historical',
+          'Little Tokyo & Community',
+          'Socio-Political',
+          'Observations',
+          'Inspirational & Spiritual',
+          'Humorous',
+          'Nature'
+        ];
+        const remainingSubs = Object.keys(subCounts).filter(c => !preferredSubOrder.includes(c)).sort();
+        const subCategories = [...preferredSubOrder.filter(c => c === 'All' || subCounts[c] > 0), ...remainingSubs];
+
+        if (!subCategories.includes(this.activeSubfilter)) {
+          this.activeSubfilter = 'All';
+        }
+
+        subfilterPillsContainer.hidden = false;
+        subfilterPillsContainer.innerHTML = `
+          <span class="filter-subpills-label">Topics:</span>
+          ${subCategories.map(sub => `
+            <button class="filter-pill ${this.activeSubfilter === sub ? 'active' : ''}" data-subcategory="${escapeHTML(sub)}">
+              ${escapeHTML(sub === 'All' ? 'All Topics' : sub)} <span class="pill-count">${subCounts[sub] || 0}</span>
+            </button>
+          `).join('')}
+        `;
+
+        subfilterPillsContainer.querySelectorAll('.filter-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            this.activeSubfilter = btn.getAttribute('data-subcategory');
+            this.storiesVisibleLimit = 18;
+            this.renderStoriesList();
+          });
+        });
+      } else {
+        subfilterPillsContainer.hidden = true;
+        subfilterPillsContainer.innerHTML = '';
+      }
+    }
+
     const q = (this.storiesSearchQuery || '').trim().toLowerCase();
     const filteredStories = stories.filter(s => {
-      const matchesCat = this.activeFilter === 'All' || s.category === this.activeFilter;
-      if (!matchesCat) return false;
+      const isRafu = this.isRafuStory(s);
+      if (this.activeFilter === RAFU_CATEGORY) {
+        if (!isRafu) return false;
+        if (this.activeSubfilter !== 'All' && s.category !== this.activeSubfilter) return false;
+      } else if (this.activeFilter !== 'All') {
+        if (isRafu || s.category !== this.activeFilter) return false;
+      }
+
       if (!q) return true;
       return (s.title || '').toLowerCase().includes(q)
         || (s.summary || '').toLowerCase().includes(q)
         || (s.category || '').toLowerCase().includes(q)
+        || (s.collection || '').toLowerCase().includes(q)
+        || (isRafu && 'rafu shimpo articles'.includes(q))
         || (s.subtitle || '').toLowerCase().includes(q);
     });
 
@@ -358,7 +414,7 @@ class WatanabeApp {
       container.innerHTML = `
         <div style="grid-column: 1 / -1; text-align: center; padding: 4rem 1rem;">
           <p style="font-size: 1.1rem; color: var(--ink-muted);">No stories or columns match your current filter.</p>
-          <button class="btn-secondary" style="margin-top: 1rem;" onclick="window.appInstance.activeFilter='All'; window.appInstance.storiesSearchQuery=''; const inp=document.getElementById('storiesSearchInput'); if(inp) inp.value=''; window.appInstance.renderStoriesList();">Reset Filters</button>
+          <button class="btn-secondary" style="margin-top: 1rem;" onclick="window.appInstance.activeFilter='All'; window.appInstance.activeSubfilter='All'; window.appInstance.storiesSearchQuery=''; const inp=document.getElementById('storiesSearchInput'); if(inp) inp.value=''; window.appInstance.renderStoriesList();">Reset Filters</button>
         </div>
       `;
       if (paginationBar) paginationBar.innerHTML = '';
@@ -392,16 +448,19 @@ class WatanabeApp {
     const coverImage = story.featuredImage || '';
     const isMultiChapter = story.chapters && story.chapters.length > 0;
     const isMainMemoir = story.id === 'memoir-bringing-people-together';
-    const badgeLabel = isMainMemoir ? 'Headline Memoir' : (story.category || 'Chronicle');
+    const isRafu = this.isRafuStory(story);
+    const badgeLabel = isMainMemoir
+      ? 'Headline Memoir'
+      : (isRafu ? `Rafu Shimpo • ${story.category || 'Article'}` : (story.category || 'Chronicle'));
     const actionLabel = isMultiChapter
       ? (isMainMemoir ? `Read Full Memoir (${story.chapters.length} Chapters)` : `Read Chronicle (${story.chapters.length} Chapters)`)
-      : (story.collection === 'Rafu Shimpo Archive' ? 'Read Column' : 'Read Story');
+      : (isRafu ? 'Read Rafu Shimpo Article' : 'Read Story');
 
     const coverMediaHTML = coverImage
       ? `<img src="${coverImage}" alt="${escapeHTML(story.title)}" loading="lazy">`
       : `
         <div class="story-card-text-cover" aria-hidden="true">
-          <span class="text-cover-kicker">${escapeHTML(story.collection || 'Archival Essay')}</span>
+          <span class="text-cover-kicker">${escapeHTML(isRafu ? 'Rafu Shimpo Articles' : (story.collection || 'Archival Essay'))}</span>
           <span class="text-cover-title">${escapeHTML(story.title)}</span>
           <span class="text-cover-rule"></span>
         </div>
@@ -592,7 +651,7 @@ class WatanabeApp {
         </div>
 
         <header class="reader-header">
-          <span class="reader-category">${story.category || 'Story'}</span>
+          <span class="reader-category">${this.isRafuStory(story) ? `Rafu Shimpo Articles • ${escapeHTML(story.category || 'Article')}` : escapeHTML(story.category || 'Story')}</span>
           <h1 class="reader-title">${story.title}</h1>
           ${story.subtitle ? `<p class="reader-subtitle">${story.subtitle}</p>` : ''}
           <div class="reader-meta-bar">
