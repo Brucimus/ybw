@@ -80,13 +80,6 @@
 
       <!-- Action Buttons -->
       <div class="nav-actions">
-        <button class="btn-primary" data-action="new-story">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <line x1="12" y1="5" x2="12" y2="19"></line>
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-          </svg>
-          <span>New Story</span>
-        </button>
         <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="3" y1="12" x2="21" y2="12"></line>
@@ -105,38 +98,6 @@
 
     <!-- 1. HOME VIEW -->
     <section id="view-home" class="view-section active">
-      <!-- Hero Banner -->
-      <div class="hero-card">
-        <div class="hero-content">
-          <span class="hero-badge">Personal Chronicles & Visual Archive</span>
-          <h1 class="hero-title">Preserving the Living Memories of Our Community</h1>
-          <p class="hero-description">
-            Welcome to my personal notebook and photographic archive. Here you will find first-hand chronicles of four
-            decades in Little Tokyo, the founding of the Little Tokyo Service Center, and community stories accompanied
-            by archival photographs—both alongside the text and gathered in detailed photographic appendixes.
-          </p>
-          <div class="hero-actions">
-            <button class="btn-primary" onclick="window.appInstance.navigateTo('stories')">
-              Read Chronicles
-            </button>
-            <button class="btn-secondary" onclick="window.appInstance.navigateTo('vault')">
-              Browse Photo Vault
-            </button>
-            <button class="btn-secondary" data-action="open-upload-modal">
-              + Store New Picture
-            </button>
-          </div>
-        </div>
-
-        <div class="hero-image-frame" onclick="window.appInstance.openLightbox('photo_bill_watanabe')">
-          <img src="images/picBill2008.jpg" alt="Portrait of Bill Watanabe">
-          <div class="hero-image-caption">
-            <h4>Bill Watanabe</h4>
-            <p>Community Organizer, Social Worker & Storyteller</p>
-          </div>
-        </div>
-      </div>
-
       <!-- Headline Memoir Spotlight -->
       <div id="homeMemoirHeadline">
         <!-- Injected via JavaScript -->
@@ -193,6 +154,9 @@
         </div>
         <div class="filter-pills" id="storiesFilterPills">
           <!-- Dynamic Filter Pills -->
+        </div>
+        <div class="filter-pills filter-subpills" id="storiesSubfilterPills" hidden>
+          <!-- Dynamic Rafu Shimpo Subcategory Pills -->
         </div>
       </div>
 
