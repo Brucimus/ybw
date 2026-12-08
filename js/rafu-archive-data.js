@@ -1477,7 +1477,7 @@ const RAFU_ARCHIVE_STORIES = [
       "It has been almost 50 years since those days, but the memories still linger in my mind, almost as fresh as the days I lived them.  Some of us who are alumni of the Waseda Kokusaibu experience are getting together on Saturday, October 10, 2015 from 12 - 3pm at the Japanese American Cultural Community Center (JACCC) in Little Tokyo.   If you are interested in attending, please email me () and I can provide further details.",
       "The Waseda Kokusaibu has been phased out but the great memories and experiences continue on in the lives of the hundreds of Kokusaibu alumni.   Even though I never got to meet Sayuri Yoshinaga which is a little disappointing, nevertheless I did get to have one of the greatest years of my life - and that\'s not too shabby!",
       "The article is in the paper and posted online. Here is the link in case you want to forward it to someone:",
-      "http://www.rafu.com/2015/10/through-the-fire-a-japanese-american-in-tokyo/"
+      "https://www.rafu.com/2015/10/through-the-fire-a-japanese-american-in-tokyo/"
     ],
     "sidePhotos": [],
     "appendixPhotos": []
