@@ -76,18 +76,29 @@ class WatanabeApp {
         e.preventDefault();
         const targetView = link.getAttribute('data-view');
         this.navigateTo(targetView);
-        if (this.navLinksContainer.classList.contains('mobile-open')) {
-          this.navLinksContainer.classList.remove('mobile-open');
-        }
+        this.closeNavMenu();
       });
     });
 
-    // Mobile menu toggle
+    // Hamburger menu toggle
     if (this.mobileMenuBtn) {
-      this.mobileMenuBtn.addEventListener('click', () => {
-        this.navLinksContainer.classList.toggle('mobile-open');
+      this.mobileMenuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = this.navLinksContainer.classList.toggle('mobile-open');
+        this.mobileMenuBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
       });
     }
+
+    // Close hamburger menu when clicking outside header
+    document.addEventListener('click', (e) => {
+      if (
+        this.navLinksContainer &&
+        this.navLinksContainer.classList.contains('mobile-open') &&
+        !e.target.closest('.site-header')
+      ) {
+        this.closeNavMenu();
+      }
+    });
 
     // Brand lockup clicks navigate to Home
     document.querySelectorAll('.brand-lockup').forEach(el => {
@@ -115,10 +126,11 @@ class WatanabeApp {
         this.closeModal(this.uploadModal);
         this.closeModal(this.photoSelectModal);
         this.closeMemoirToc();
+        this.closeNavMenu();
       }
 
-      // Arrow navigation for multi-chapter reader (Memoir & Agape Story)
-      if (this.currentView === 'story-reader' && this.currentStoryId) {
+      // Arrow navigation for multi-chapter reader (Home Memoir & story-reader)
+      if ((this.currentView === 'story-reader' || this.currentView === 'home') && this.currentStoryId) {
         const activeStory = this.storage.getStoryById(this.currentStoryId);
         if (activeStory && activeStory.chapters && activeStory.chapters.length > 0) {
           if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
@@ -182,15 +194,21 @@ class WatanabeApp {
 
   renderCurrentView() {
     switch (this.currentView) {
-      case 'home':
+      case 'home': {
+        const sr = document.getElementById('storyReaderContent');
+        if (sr) sr.innerHTML = '';
         this.renderHome();
         break;
+      }
       case 'stories':
         this.renderStoriesList();
         break;
-      case 'story-reader':
+      case 'story-reader': {
+        const hr = document.getElementById('homeMemoirReader');
+        if (hr) hr.innerHTML = '';
         this.renderStoryReader(this.currentStoryId);
         break;
+      }
       case 'vault':
         this.renderPhotoVault();
         break;
@@ -203,74 +221,70 @@ class WatanabeApp {
     }
   }
 
+  navigateToStoriesFilter(filter = 'All', subfilter = 'All') {
+    this.activeFilter = filter;
+    this.activeSubfilter = subfilter;
+    this.storiesVisibleLimit = 18;
+    this.navigateTo('stories');
+  }
+
+  getActiveMemoirReaderOptions() {
+    if (this.currentView === 'home') {
+      return { container: document.getElementById('homeMemoirReader'), isHome: true };
+    }
+    return { container: document.getElementById('storyReaderContent'), isHome: false };
+  }
+
+  closeNavMenu() {
+    if (this.navLinksContainer) {
+      this.navLinksContainer.classList.remove('mobile-open');
+    }
+    if (this.mobileMenuBtn) {
+      this.mobileMenuBtn.setAttribute('aria-expanded', 'false');
+    }
+  }
+
   /* ==========================================================================
-     HOME VIEW
+     HOME VIEW (MEMOIR MAIN PAGE)
      ========================================================================== */
   renderHome() {
     const stories = this.storage.getStories();
-    const photos = this.storage.getPhotos();
 
-    // Headline Memoir Spotlight
-    const headlineContainer = document.getElementById('homeMemoirHeadline');
+    // Memoir Masthead
+    const mastheadContainer = document.getElementById('homeMemoirMasthead');
+    const memoirReaderContainer = document.getElementById('homeMemoirReader');
     const memoir = stories.find(s => s.id === 'memoir-bringing-people-together');
-    if (headlineContainer && memoir) {
-      headlineContainer.innerHTML = `
-        <article class="memoir-headline-card" data-story-id="${memoir.id}">
-          <div class="memoir-headline-media">
-            <img src="${memoir.featuredImage || 'images/picBill2008.jpg'}" alt="${escapeHTML(memoir.title)}">
-            <span class="memoir-headline-ribbon">Headline Memoir • ${memoir.chapters?.length || 29} Chapters</span>
+
+    if (mastheadContainer && memoir) {
+      mastheadContainer.innerHTML = `
+        <header class="memoir-home-masthead">
+          <div class="memoir-masthead-media">
+            <img src="${memoir.featuredImage || 'images/picBill2008.jpg'}" alt="Portrait of Bill Watanabe">
           </div>
-          <div class="memoir-headline-body">
-            <div class="memoir-headline-meta">
-              <span>${memoir.category || 'Memoir & Archives'}</span>
+          <div class="memoir-masthead-body">
+            <div class="memoir-masthead-kicker">
+              <span>Bill Watanabe Memoir</span>
               <span>•</span>
-              <span>${memoir.readTime || '29 Chapters'}</span>
+              <span>${memoir.chapters?.length || 29} Chapters</span>
             </div>
-            <h2 class="memoir-headline-title">${memoir.title}</h2>
-            ${memoir.subtitle ? `<p class="memoir-headline-subtitle">${memoir.subtitle}</p>` : ''}
-            <p class="memoir-headline-summary">${memoir.summary || ''}</p>
-            <div class="memoir-headline-actions">
-              <button class="btn-primary" onclick="window.appInstance.navigateTo('story-reader', { storyId: '${memoir.id}' })">
-                Read Full Memoir (${memoir.chapters?.length || 29} Chapters) →
+            <h1 class="memoir-masthead-title">${escapeHTML(memoir.title)}</h1>
+            ${memoir.subtitle ? `<p class="memoir-masthead-subtitle">${escapeHTML(memoir.subtitle)}</p>` : ''}
+            <p class="memoir-masthead-summary">${escapeHTML(memoir.summary || '')}</p>
+            <div class="memoir-masthead-actions">
+              <button class="btn-primary" onclick="document.getElementById('homeMemoirReader')?.scrollIntoView({ behavior: 'smooth', block: 'start' })">
+                Start Reading ↓
               </button>
-              <button class="btn-secondary" onclick="window.appInstance.navigateTo('stories')">
-                Browse All ${stories.length} Chronicles & Columns
+              <button class="btn-secondary" onclick="window.appInstance.openMemoirToc()">
+                Table of Contents
               </button>
             </div>
           </div>
-        </article>
+        </header>
       `;
     }
 
-    // Featured Chronicles (Agape Story + Community/Rafu highlights, excluding Headline Memoir)
-    const featuredContainer = document.getElementById('homeFeaturedStories');
-    if (featuredContainer) {
-      const nonMemoir = stories.filter(s => s.id !== 'memoir-bringing-people-together');
-      const agape = nonMemoir.find(s => s.id === 'agape-fellowship-story');
-      const rafuSample = nonMemoir.find(s => s.collection === 'Rafu Shimpo Archive');
-      const featured = [agape, rafuSample].filter(Boolean);
-      const fallback = nonMemoir.filter(s => !featured.includes(s)).slice(0, Math.max(0, 3 - featured.length));
-      const cardsToShow = [...featured, ...fallback].slice(0, 3);
-
-      featuredContainer.innerHTML = cardsToShow.map(story => this.createStoryCardHTML(story)).join('');
-      this.attachStoryCardClickHandlers(featuredContainer);
-    }
-
-    // Recent Archives Preview container
-    const homeVaultPreview = document.getElementById('homeVaultPreview');
-    if (homeVaultPreview) {
-      homeVaultPreview.innerHTML = photos.slice(0, 4).map(photo => `
-        <div class="vault-card" data-photo-id="${photo.id}">
-          <div class="vault-card-frame" onclick="window.appInstance.openLightbox('${photo.id}')">
-            <img src="${photo.url}" alt="${photo.title}" loading="lazy">
-            <span class="vault-card-year-tag">${photo.year}</span>
-          </div>
-          <div class="vault-card-body">
-            <h4 class="vault-card-title">${photo.title}</h4>
-            <p class="vault-card-caption">${photo.caption}</p>
-          </div>
-        </div>
-      `).join('');
+    if (memoirReaderContainer && memoir) {
+      this.renderPaginatedMemoirReader(memoir, { container: memoirReaderContainer, isHome: true });
     }
   }
 
@@ -677,8 +691,9 @@ class WatanabeApp {
      Features Chapter-by-Chapter pagination, reading progress, TOC drawer,
      archival sidebars, photo callouts, font resizing, and continuous mode.
      ========================================================================== */
-  renderPaginatedMemoirReader(story) {
-    const readerContainer = document.getElementById('storyReaderContent');
+  renderPaginatedMemoirReader(story, options = {}) {
+    const isHome = Boolean(options.isHome);
+    const readerContainer = options.container || document.getElementById('storyReaderContent');
     if (!readerContainer) return;
 
     const totalChapters = (story.chapters || []).length;
@@ -904,10 +919,12 @@ class WatanabeApp {
         <!-- Sticky Top Navigation & Chapter Bar -->
         <div class="memoir-top-nav-bar">
           <div class="memoir-top-nav-left">
-            <button class="btn-back" onclick="window.appInstance.navigateTo('stories')">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
-              <span>Stories</span>
-            </button>
+            ${isHome ? '' : `
+              <button class="btn-back" onclick="window.appInstance.navigateTo('stories')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                <span>Stories</span>
+              </button>
+            `}
 
             <!-- Table of Contents trigger -->
             <button class="btn-toc" id="memoirTocBtn" onclick="window.appInstance.openMemoirToc()" title="Open Table of Contents (29 Chapters)">
@@ -958,7 +975,7 @@ class WatanabeApp {
         ${mainContentHTML}
 
         <!-- Archival Photographic Appendix -->
-        ${appendixHTML}
+        ${isHome ? '' : appendixHTML}
 
         <!-- Table of Contents Slide-out Drawer -->
         <div class="memoir-toc-overlay ${this.memoirTocOpen ? 'open' : ''}" id="memoirTocOverlay" onclick="if(event.target === this) window.appInstance.closeMemoirToc()">
@@ -1011,8 +1028,14 @@ class WatanabeApp {
     }
 
     this.memoirTocOpen = false;
-    this.renderPaginatedMemoirReader(story);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const readerOpts = this.getActiveMemoirReaderOptions();
+    this.renderPaginatedMemoirReader(story, readerOpts);
+    if (readerOpts.isHome && readerOpts.container) {
+      const y = readerOpts.container.getBoundingClientRect().top + window.scrollY - 82;
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   }
 
   stepMemoirChapter(delta) {
@@ -1072,7 +1095,7 @@ class WatanabeApp {
     this.memoirFontSize = size;
     const story = this.storage.getStoryById(this.currentStoryId || 'memoir-bringing-people-together');
     if (story && story.chapters) {
-      this.renderPaginatedMemoirReader(story);
+      this.renderPaginatedMemoirReader(story, this.getActiveMemoirReaderOptions());
     }
   }
 
@@ -1080,8 +1103,14 @@ class WatanabeApp {
     this.memoirViewMode = this.memoirViewMode === 'chapter' ? 'continuous' : 'chapter';
     const story = this.storage.getStoryById(this.currentStoryId || 'memoir-bringing-people-together');
     if (story && story.chapters) {
-      this.renderPaginatedMemoirReader(story);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const readerOpts = this.getActiveMemoirReaderOptions();
+      this.renderPaginatedMemoirReader(story, readerOpts);
+      if (readerOpts.isHome && readerOpts.container) {
+        const y = readerOpts.container.getBoundingClientRect().top + window.scrollY - 82;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     }
   }
 
