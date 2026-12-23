@@ -80,7 +80,7 @@
 
       <!-- Action Buttons -->
       <div class="nav-actions">
-        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu">
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu" aria-expanded="false" aria-controls="navLinks">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="3" y1="12" x2="21" y2="12"></line>
             <line x1="3" y1="6" x2="21" y2="6"></line>
@@ -96,40 +96,15 @@
        ======================================================================== -->
   <main class="main-content">
 
-    <!-- 1. HOME VIEW -->
+    <!-- 1. HOME VIEW (MEMOIR MAIN PAGE) -->
     <section id="view-home" class="view-section active">
-      <!-- Headline Memoir Spotlight -->
-      <div id="homeMemoirHeadline">
+      <!-- Memoir Masthead -->
+      <div id="homeMemoirMasthead">
         <!-- Injected via JavaScript -->
       </div>
 
-      <!-- Featured Chronicles -->
-      <div class="section-header-row">
-        <div class="section-title-wrap">
-          <h2>Featured Chronicles & Columns</h2>
-          <p>The Agape Fellowship chronicle, Rafu Shimpo columns, and Little Tokyo community archives.</p>
-        </div>
-        <button class="btn-secondary" onclick="window.appInstance.navigateTo('stories')">
-          View All Stories →
-        </button>
-      </div>
-
-      <div class="stories-grid" id="homeFeaturedStories">
-        <!-- Injected via JavaScript -->
-      </div>
-
-      <!-- Archival Snapshot Preview -->
-      <div class="section-header-row" style="margin-top: 1rem;">
-        <div class="section-title-wrap">
-          <h2>From the Photo Vault</h2>
-          <p>Preserved documentary images ready to attach to stories or view in full resolution.</p>
-        </div>
-        <button class="btn-secondary" onclick="window.appInstance.navigateTo('vault')">
-          Explore All Photos →
-        </button>
-      </div>
-
-      <div class="vault-grid" id="homeVaultPreview">
+      <!-- Embedded Paginated Memoir Reader -->
+      <div id="homeMemoirReader">
         <!-- Injected via JavaScript -->
       </div>
     </section>
